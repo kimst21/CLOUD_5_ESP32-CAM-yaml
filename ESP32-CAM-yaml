@@ -1,0 +1,130 @@
+# ============================================================
+# ESP32-CAM 안전 버전
+# ============================================================
+# 목적:
+# - ESPHome에서 컴파일 오류가 나기 쉬운 카메라 밝기 옵션 제거
+# - 기본 카메라 스트리밍 기능만 안정적으로 사용
+# - Home Assistant에서 ESP32-CAM 영상을 확인
+# ============================================================
+
+esphome:
+  # ESPHome 장치 이름
+  name: esp32-cam
+
+  # Home Assistant에 표시될 이름
+  friendly_name: esp32-cam
+
+esp32:
+  # AI Thinker ESP32-CAM은 일반적으로 esp32dev 보드 사용
+  board: esp32dev
+
+  framework:
+    # ESP-IDF 프레임워크 사용
+    type: esp-idf
+
+psram:
+  # ESP32-CAM PSRAM 설정
+  mode: quad
+  speed: 40MHz
+
+logger:
+  # 기본 로그 출력 활성화
+
+api:
+  # Home Assistant API 암호화 키
+  encryption:
+    key: "QMJJe5uRtgpZtVr17G1BtHv36C8wfLLaknxoACvgrTY="
+
+ota:
+  # 무선 OTA 업데이트 설정
+  - platform: esphome
+    password: "7346f79635b3439469cdeb1d38bf9771"
+
+wifi:
+  # Wi-Fi 이름
+  ssid: !secret wifi_ssid
+
+  # Wi-Fi 비밀번호
+  password: !secret wifi_password
+
+  ap:
+    # Wi-Fi 연결 실패 시 생성되는 fallback AP 이름
+    ssid: "Esp32-Cam Fallback"
+
+    # fallback AP 비밀번호
+    password: "7F8cn1nqjfHt"
+
+# Wi-Fi 설정용 Captive Portal
+captive_portal:
+
+# ============================================================
+# ESP32-CAM 카메라 설정
+# ============================================================
+esp32_camera:
+  # Home Assistant에 표시될 카메라 이름
+  name: esp32 cam
+
+  # ----------------------------------------------------------
+  # 카메라 외부 클럭 설정
+  # ----------------------------------------------------------
+  external_clock:
+    # AI Thinker ESP32-CAM XCLK 핀
+    pin: GPIO0
+
+    # 안정성을 위해 10MHz 사용
+    frequency: 10MHz
+
+  # ----------------------------------------------------------
+  # 카메라 SCCB/I2C 핀 설정
+  # ----------------------------------------------------------
+  i2c_pins:
+    # 카메라 설정 데이터 핀
+    sda: GPIO26
+
+    # 카메라 설정 클럭 핀
+    scl: GPIO27
+
+  # ----------------------------------------------------------
+  # OV2640 카메라 데이터 핀 D0~D7
+  # ----------------------------------------------------------
+  data_pins:
+    - GPIO5
+    - GPIO18
+    - GPIO19
+    - GPIO21
+    - GPIO36
+    - GPIO39
+    - GPIO34
+    - GPIO35
+
+  # 프레임 동기화 핀
+  vsync_pin: GPIO25
+
+  # 수평 동기화 핀
+  href_pin: GPIO23
+
+  # 픽셀 클럭 핀
+  pixel_clock_pin: GPIO22
+
+  # 카메라 전원 제어 핀
+  power_down_pin: GPIO32
+
+  # ----------------------------------------------------------
+  # 안전한 영상 설정
+  # ----------------------------------------------------------
+
+  # VGA 해상도
+  resolution: 640x480
+
+  # JPEG 품질
+  # 숫자가 낮을수록 화질은 좋아지고 데이터는 커짐
+  jpeg_quality: 10
+
+  # 최대 프레임 속도
+  max_framerate: 5fps
+
+  # 영상 상하 반전 여부
+  vertical_flip: false
+
+  # 영상 좌우 반전 여부
+  horizontal_mirror: false
